@@ -146,10 +146,12 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="focus_measures.cpp" />
+    <ClCompile Include="plot_results.cpp" />
     <ClCompile Include="read_data.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="focus_measures.h" />
+    <ClInclude Include="plot_results.h" />
     <ClInclude Include="read_data.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

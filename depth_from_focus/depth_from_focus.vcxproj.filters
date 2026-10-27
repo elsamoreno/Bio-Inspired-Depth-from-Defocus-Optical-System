@@ -24,12 +24,18 @@
     <ClCompile Include="read_data.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="plot_results.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="focus_measures.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="read_data.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="plot_results.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
