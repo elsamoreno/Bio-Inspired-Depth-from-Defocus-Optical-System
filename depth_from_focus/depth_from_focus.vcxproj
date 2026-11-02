@@ -119,7 +119,8 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opencv_world4140d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>opencv_world500d.lib;opencv_world500.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\opencv\build\x64\vc16\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -144,18 +145,18 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="depth_calibration.cpp" />
     <ClCompile Include="depth_map.cpp" />
     <ClCompile Include="depth_postprocessing.cpp" />
+    <ClCompile Include="dfdd.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="focus_measures.cpp" />
     <ClCompile Include="plot_results.cpp" />
     <ClCompile Include="read_data.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="depth_calibration.h" />
     <ClInclude Include="depth_map.h" />
     <ClInclude Include="depth_postprocessing.h" />
+    <ClInclude Include="dfdd.h" />
     <ClInclude Include="focus_measures.h" />
     <ClInclude Include="plot_results.h" />
     <ClInclude Include="read_data.h" />

@@ -33,7 +33,7 @@
     <ClCompile Include="depth_postprocessing.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="depth_calibration.cpp">
+    <ClCompile Include="dfdd.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -53,7 +53,7 @@
     <ClInclude Include="depth_postprocessing.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="depth_calibration.h">
+    <ClInclude Include="dfdd.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

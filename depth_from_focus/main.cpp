@@ -10,188 +10,468 @@
 #include <fstream>
 #include "depth_postprocessing.h"
 
-int use_roi = 0; // Flag to set if you want to use Region of Interest
 namespace fs = std::filesystem;
 
 
 
-int main()
+#include <opencv2/opencv.hpp>
+#include <iostream>
+
+#include "dfdd.h"
+
+
+std::string getImageStem(const std::string& path)
 {
-    std::string folderPath = "C:/Users/isabe/Pictures/objects"; //Set your own path to the data
+    return fs::path(path).stem().string();
+}
 
-    std::vector<std::string> imagePaths;
+cv::Mat createSignedHeatmap(
+    const cv::Mat& image,
+    float& minValue,
+    float& maxValue)
+{
+    CV_Assert(image.type() == CV_32F);
 
-    imagePaths = getImagePaths(folderPath);
+    double minVal, maxVal;
+    cv::minMaxLoc(image, &minVal, &maxVal);
 
-    if (imagePaths.empty())
-    {
-        std::cerr << "No images found." << std::endl;
-        return -1;
-    }
+    // Symmetric range around zero
+    double absMax = std::max(std::abs(minVal), std::abs(maxVal));
 
-    double bestFocusScore = -1.0;
-    int bestImageIndex = -1;
-    double bestTenengradScore = -1.0;
-    int bestTenengradIndex = -1;
-    double bestModifiedLaplacianScore = -1.0;
-    int bestModifiedLaplacianIndex = -1;
-    double bestWaveletScore = -1.0;
-    int bestWaveletIndex = -1;
+    minValue = static_cast<float>(-absMax);
+    maxValue = static_cast<float>(absMax);
 
-    std::vector<double> laplacianScores;
-    std::vector<double> tenengradScores;
-    std::vector<double> modifiedLaplacianScores;
-    std::vector<double> waveletScores;
+    cv::Mat normalized;
 
-    /*for (int i = 0; i < imagePaths.size(); i++)
-    {
-        cv::Mat image = cv::imread(imagePaths[i]);
-
-        if (image.empty())
-        {
-            std::cerr << "Could not load: "
-                << imagePaths[i] << std::endl;
-            continue;
-        }
-
-        double focusScore = 0.0;
-        double tenengradScore = 0.0;
-        double modifiedLaplacianScore = 0.0;
-        double waveletScore = 0.0;*/
-
-    //    if (use_roi) {
-    //        //cv::Rect roi(1000, 1000, 1500, 2000); // Change roi location and dimensions as desired
-    //        cv::Rect tapeROI(2137, 2944, 1290, 548); //tape
-    //        cv::Rect bottleROI(3605, 121, 927, 3161);//bottle
-    //        cv::Rect roi(1823, 2540, 774, 508);//mouse
-
-    //        cv::Mat checkerboard = image(roi);
-
-    //        focusScore =
-    //            laplacianFocusMeasure(checkerboard);
-    //        tenengradScore = 
-    //            tenengradFocusMeasure(checkerboard);
-    //        modifiedLaplacianScore = 
-    //            modifiedLaplacianFocusMeasure(checkerboard);
-    //        waveletScore = 
-    //            waveletFocusMeasure(checkerboard);
-
-    //        if (i == 0) {
-    //            cv::rectangle(image, roi, cv::Scalar(0, 255, 0), 3);
-
-    //            std::string outputPath = folderPath + "/roi_laplacian/roi_preview.jpg"; //This is for debugging, it will only work if you create the folder roi_laplacian in your folderPath
-
-    //            cv::imwrite(outputPath, image);
-    //        }
-
-    //    }
-    //    else {
-    //        focusScore = laplacianFocusMeasure(image);
-    //        tenengradScore = tenengradFocusMeasure(image);
-    //        modifiedLaplacianScore = modifiedLaplacianFocusMeasure(image);
-    //        waveletScore = waveletFocusMeasure(image);
-
-    //    }
-
-    //    laplacianScores.push_back(focusScore);
-    //    tenengradScores.push_back(tenengradScore);
-    //    modifiedLaplacianScores.push_back(modifiedLaplacianScore);
-    //    waveletScores.push_back(waveletScore);
-
-    //    std::cout << "Image " << i
-    //        << " | Laplacian = " << focusScore
-    //        << " | Tenengrad = " << tenengradScore
-    //        << " | Modified Laplacian = " << modifiedLaplacianScore
-    //        << " | WAV1 (Haar) = " << waveletScore
-    //        << std::endl;
-
-    //    if (focusScore > bestFocusScore)
-    //    {
-    //        bestFocusScore = focusScore;
-    //        bestImageIndex = i;
-    //    }
-
-    //    if (tenengradScore > bestTenengradScore)
-    //    {
-    //        bestTenengradScore = tenengradScore;
-    //        bestTenengradIndex = i;
-    //    }
-
-    //    if (modifiedLaplacianScore > bestModifiedLaplacianScore)
-    //    {
-    //        bestModifiedLaplacianScore = modifiedLaplacianScore;
-    //        bestModifiedLaplacianIndex = i;
-    //    }
-
-    //    if (waveletScore > bestWaveletScore)
-    //    {
-    //        bestWaveletScore = waveletScore;
-    //        bestWaveletIndex = i;
-    //    }
-    //}
-
-    //std::cout << "\nSharpest image:" << std::endl;
-    //std::cout << "Index: " << bestImageIndex << std::endl;
-    //std::cout << "File: "
-    //    << imagePaths[bestImageIndex] << std::endl;
-    //std::cout << "Focus score: "
-    //    << bestFocusScore << std::endl;
-
-    //std::cout << "\nSharpest image (Tenengrad):" << std::endl;
-    //std::cout << "Index: " << bestTenengradIndex << std::endl;
-    //std::cout << "File: " << imagePaths[bestTenengradIndex] << std::endl;
-    //std::cout << "Tenengrad score: " << bestTenengradScore << std::endl;
-
-    //std::cout << "\nSharpest image (Modified Laplacian):" << std::endl;
-    //std::cout << "Index: " << bestModifiedLaplacianIndex << std::endl;
-    //std::cout << "File: " << imagePaths[bestModifiedLaplacianIndex] << std::endl;
-    //std::cout << "Modified Laplacian score: "
-    //    << bestModifiedLaplacianScore << std::endl;
-
-    //std::cout << "\nSharpest image (WAV1 - Haar):" << std::endl;
-    //std::cout << "Index: " << bestWaveletIndex << std::endl;
-    //std::cout << "File: " << imagePaths[bestWaveletIndex] << std::endl;
-    //std::cout << "Wavelet score: " << bestWaveletScore << std::endl;
-
-
-    //std::string graphPath = folderPath + "/graphs/focus_comparison.png";
-    //plotFocusComparison(
-    //    laplacianScores,
-    //    tenengradScores,
-    //    modifiedLaplacianScores,
-    //    waveletScores,
-    //    graphPath
-    //);
-
-
-    std::string csvPath =
-    "C:/Users/isabe/Pictures/depth_evaluation.csv";
-
-    // Create a fresh CSV with a header
-    {
-        std::ofstream csv(csvPath);
-
-        csv << "Method,Object,DominantIndex,CoveragePercent,"
-            "ConsistencyPercent,MeanConfidence,"
-            "ValidBlocks,TotalBlocks\n";
-    }
-
-   generateDepthMap(
-        imagePaths, 50,
-        "C:/Users/isabe/Pictures/depth_map_tenengrad_50.png",
-        "tenengrad"
+    // Map [-absMax, +absMax] -> [0,255]
+    image.convertTo(
+        normalized,
+        CV_8U,
+        255.0 / (2.0 * absMax),
+        127.5
     );
 
+    cv::Mat heatmap;
 
-    filterDepthMap(
-        "C:/Users/isabe/Pictures/depth_indices_tenengrad.png",
-        "C:/Users/isabe/Pictures/depth_mask_tenengrad.png",
-        "C:/Users/isabe/Pictures/depth_map_tolerance_1.png",
-        50,
-        3,
+    cv::applyColorMap(
+        normalized,
+        heatmap,
+        cv::COLORMAP_TURBO
+    );
+
+    return heatmap;
+}
+
+cv::Mat addColorBar(
+    const cv::Mat& heatmap,
+    float minValue,
+    float maxValue)
+{
+    const int barWidth = 80;
+
+    cv::Mat gradient(
+        heatmap.rows,
+        1,
+        CV_8U
+    );
+
+    for (int y = 0; y < gradient.rows; y++)
+    {
+        gradient.at<uchar>(y, 0) =
+            static_cast<uchar>(
+                255.0 *
+                (gradient.rows - 1 - y) /
+                (gradient.rows - 1)
+                );
+    }
+
+    cv::Mat gradientWide;
+    cv::resize(
+        gradient,
+        gradientWide,
+        cv::Size(30, heatmap.rows)
+    );
+
+    cv::Mat colorBar;
+    cv::applyColorMap(
+        gradientWide,
+        colorBar,
+        cv::COLORMAP_TURBO
+    );
+
+    // Space for labels
+    cv::Mat labeledBar(
+        heatmap.rows,
+        barWidth,
+        CV_8UC3,
+        cv::Scalar(255, 255, 255)
+    );
+
+    colorBar.copyTo(
+        labeledBar(
+            cv::Rect(
+                0,
+                0,
+                colorBar.cols,
+                colorBar.rows
+            )
+        )
+    );
+
+    cv::putText(
+        labeledBar,
+        cv::format("%.3f", maxValue),
+        cv::Point(35, 25),
+        cv::FONT_HERSHEY_SIMPLEX,
+        0.5,
+        cv::Scalar(0, 0, 0),
         1
     );
 
+    cv::putText(
+        labeledBar,
+        "0",
+        cv::Point(35, heatmap.rows / 2),
+        cv::FONT_HERSHEY_SIMPLEX,
+        0.5,
+        cv::Scalar(0, 0, 0),
+        1
+    );
+
+    cv::putText(
+        labeledBar,
+        cv::format("%.3f", minValue),
+        cv::Point(35, heatmap.rows - 10),
+        cv::FONT_HERSHEY_SIMPLEX,
+        0.5,
+        cv::Scalar(0, 0, 0),
+        1
+    );
+
+    cv::Mat output;
+
+    cv::hconcat(
+        heatmap,
+        labeledBar,
+        output
+    );
+
+    return output;
+}
+
+void saveMetrics(
+    const std::string& outputPath,
+    const std::string& imagePlus,
+    const std::string& imageMinus,
+    double meanR,
+    double medianR,
+    double validPercentage,
+    int gaussianKernelSize,
+    float laplacianThreshold)
+{
+    std::ofstream file(
+        outputPath,
+        std::ios::app
+    );
+
+    if (!file.is_open())
+    {
+        std::cerr
+            << "Could not open metrics file.\n";
+        return;
+    }
+
+    file << "----------------------------------------\n";
+    file << "Image +: " << imagePlus << "\n";
+    file << "Image -: " << imageMinus << "\n";
+    file << "Gaussian kernel: "
+        << gaussianKernelSize << " x "
+        << gaussianKernelSize << "\n";
+
+    file << "Laplacian threshold: "
+        << laplacianThreshold << "\n";
+
+    file << std::setprecision(8);
+
+    file << "Mean r: "
+        << meanR << "\n";
+
+    file << "Median r: "
+        << medianR << "\n";
+
+    file << "Valid pixels: "
+        << validPercentage << " %\n";
+
+    file << "\n";
+}
+
+cv::Mat normalizeForDisplay(const cv::Mat& image)
+{
+    cv::Mat normalized;
+
+    cv::normalize(
+        image,
+        normalized,
+        0,
+        255,
+        cv::NORM_MINMAX
+    );
+
+    normalized.convertTo(
+        normalized,
+        CV_8U
+    );
+
+    return normalized;
+}
+
+double maskedMedian(
+    const cv::Mat& values,
+    const cv::Mat& mask)
+{
+    std::vector<float> validValues;
+
+    for (int y = 0; y < values.rows; y++)
+    {
+        const float* valuePtr =
+            values.ptr<float>(y);
+
+        const uchar* maskPtr =
+            mask.ptr<uchar>(y);
+
+        for (int x = 0; x < values.cols; x++)
+        {
+            if (maskPtr[x])
+            {
+                float value =
+                    valuePtr[x];
+
+                if (std::isfinite(value))
+                    validValues.push_back(value);
+            }
+        }
+    }
+
+    if (validValues.empty())
+        return std::numeric_limits<double>::quiet_NaN();
+
+    size_t middle =
+        validValues.size() / 2;
+
+    std::nth_element(
+        validValues.begin(),
+        validValues.begin() + middle,
+        validValues.end()
+    );
+
+    return validValues[middle];
+}
+
+int main()
+{
+    std::string folderPath =
+        "C:/Users/elsam/Pictures/digiCamControl/1m_f55_smallrange";
+
+    std::string imagePlusName =
+        "DSC_0069.jpg";
+
+    std::string imageMinusName =
+        "DSC_0069.jpg";
+
+    std::string pathPlus =
+        folderPath + "/" + imagePlusName;
+
+    std::string pathMinus =
+        folderPath + "/" + imageMinusName;
+
+    // -----------------------------------------
+    // Output folder
+    // -----------------------------------------
+
+    fs::path outputFolder =
+        fs::path(folderPath) / "dfdd";
+
+    fs::create_directories(outputFolder);
+
+    // -----------------------------------------
+    // Load images
+    // -----------------------------------------
+
+    cv::Mat imagePlus =
+        cv::imread(pathPlus);
+
+    cv::Mat imageMinus =
+        cv::imread(pathMinus);
+
+    if (imagePlus.empty() || imageMinus.empty())
+    {
+        std::cerr
+            << "Could not load images.\n";
+
+        return -1;
+    }
+
+    // -----------------------------------------
+    // DfDD
+    // -----------------------------------------
+
+    const int gaussianKernelSize = 25;
+    const float laplacianThreshold = 1e-4f;
+
+    DfDDResult result =
+        computeR(
+            imagePlus,
+            imageMinus,
+            gaussianKernelSize,
+            laplacianThreshold
+        );
+
+    // -----------------------------------------
+    // Create experiment identifier
+    // -----------------------------------------
+
+    std::string plusStem =
+        getImageStem(pathPlus);
+
+    std::string minusStem =
+        getImageStem(pathMinus);
+
+    std::string pairName =
+        plusStem + "_" + minusStem;
+
+    // -----------------------------------------
+    // Save delta I
+    // -----------------------------------------
+
+    cv::imwrite(
+        (
+            outputFolder /
+            (pairName + "_deltaI.png")
+            ).string(),
+        normalizeForDisplay(result.deltaI)
+    );
+
+    // -----------------------------------------
+    // Save Laplacian
+    // -----------------------------------------
+
+    cv::imwrite(
+        (
+            outputFolder /
+            (pairName + "_laplacian.png")
+            ).string(),
+        normalizeForDisplay(result.laplacian)
+    );
+
+    // -----------------------------------------
+    // Save r with colour bar
+    // -----------------------------------------
+
+    float rMin, rMax;
+
+    cv::Mat rHeatmap =
+        createSignedHeatmap(
+            result.r,
+            rMin,
+            rMax
+        );
+    rHeatmap.setTo(cv::Scalar(0, 0, 0), ~result.validMask);
+
+    cv::Mat rWithBar =
+        addColorBar(
+            rHeatmap,
+            rMin,
+            rMax
+        );
+
+    cv::imwrite(
+        (
+            outputFolder /
+            (pairName + "_r.png")
+            ).string(),
+        rWithBar
+    );
+
+    // -----------------------------------------
+    // ROI
+    // -----------------------------------------
+
+    cv::Rect roi(
+        2250,
+        1500,
+        1500,
+        1000
+    );
+
+    cv::Mat rROI =
+        result.r(roi);
+
+    cv::Mat maskROI =
+        result.validMask(roi);
+
+    // -----------------------------------------
+    // Statistics
+    // -----------------------------------------
+
+    cv::Scalar meanR =
+        cv::mean(
+            rROI,
+            maskROI
+        );
+
+    double medianR =
+        maskedMedian(
+            rROI,
+            maskROI
+        );
+
+    double validPercentage =
+        100.0 *
+        cv::countNonZero(maskROI) /
+        static_cast<double>(
+            maskROI.total()
+            );
+
+    std::cout
+        << "Pair: "
+        << pairName
+        << "\n";
+
+    std::cout
+        << "Mean r = "
+        << meanR[0]
+        << "\n";
+
+    std::cout
+        << "Median r = "
+        << medianR
+        << "\n";
+
+    std::cout
+        << "Valid pixels = "
+        << validPercentage
+        << " %\n";
+
+    // -----------------------------------------
+    // Save metrics
+    // -----------------------------------------
+
+    saveMetrics(
+        (
+            outputFolder /
+            (pairName + "metrics.txt")
+            ).string(),
+
+        imagePlusName,
+        imageMinusName,
+
+        meanR[0],
+        medianR,
+        validPercentage,
+
+        gaussianKernelSize,
+        laplacianThreshold
+    );
 
     return 0;
 }
