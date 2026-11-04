@@ -127,3 +127,253 @@ DfDDResult computeR(
 
     return result;
 }
+
+
+double vectorMedian(std::vector<float> values)
+{
+    if (values.empty())
+        return std::numeric_limits<double>::quiet_NaN();
+
+    size_t mid = values.size() / 2;
+
+    std::nth_element(
+        values.begin(),
+        values.begin() + mid,
+        values.end()
+    );
+
+    return values[mid];
+}
+
+
+double computeMAD(const std::vector<float>& values)
+{
+    if (values.empty())
+        return std::numeric_limits<double>::quiet_NaN();
+
+    std::vector<float> copy = values;
+
+    double med = vectorMedian(copy);
+
+    std::vector<float> deviations;
+    deviations.reserve(values.size());
+
+    for (float v : values)
+        deviations.push_back(
+            static_cast<float>(std::abs(v - med))
+        );
+
+    return vectorMedian(deviations);
+}
+
+NoiseStats computeNoiseStats(
+    const cv::Mat& filteredLaplacian,
+    const cv::Rect& noiseROI,
+    double kSigma)
+{
+    cv::Mat roi = filteredLaplacian(noiseROI);
+
+    std::vector<float> values;
+    values.reserve(roi.total());
+
+    for (int y = 0; y < roi.rows; y++)
+    {
+        const float* ptr = roi.ptr<float>(y);
+
+        for (int x = 0; x < roi.cols; x++)
+        {
+            float value = ptr[x];
+
+            if (std::isfinite(value))
+                values.push_back(value);
+        }
+    }
+
+    NoiseStats stats;
+
+    stats.medianLaplacian =
+        vectorMedian(values);
+
+    stats.madLaplacian =
+        computeMAD(values);
+
+    stats.sigmaLaplacian =
+        1.4826 * stats.madLaplacian;
+
+    stats.threshold =
+        std::abs(stats.medianLaplacian)
+        + kSigma * stats.sigmaLaplacian;
+
+    stats.kSigma = kSigma;
+
+    return stats;
+}
+
+
+
+double maskedMedian(
+    const cv::Mat& values,
+    const cv::Mat& mask)
+{
+    std::vector<float> validValues;
+
+    for (int y = 0; y < values.rows; y++)
+    {
+        const float* valuePtr =
+            values.ptr<float>(y);
+
+        const uchar* maskPtr =
+            mask.ptr<uchar>(y);
+
+        for (int x = 0; x < values.cols; x++)
+        {
+            if (maskPtr[x])
+            {
+                float value =
+                    valuePtr[x];
+
+                if (std::isfinite(value))
+                    validValues.push_back(value);
+            }
+        }
+    }
+
+    if (validValues.empty())
+        return std::numeric_limits<double>::quiet_NaN();
+
+    size_t middle =
+        validValues.size() / 2;
+
+    std::nth_element(
+        validValues.begin(),
+        validValues.begin() + middle,
+        validValues.end()
+    );
+
+    return validValues[middle];
+}
+
+double percentile(
+    std::vector<float> values,
+    double p)
+{
+    if (values.empty())
+        return std::numeric_limits<double>::quiet_NaN();
+
+    std::sort(values.begin(), values.end());
+
+    double index =
+        p * (values.size() - 1);
+
+    size_t lower =
+        static_cast<size_t>(std::floor(index));
+
+    size_t upper =
+        static_cast<size_t>(std::ceil(index));
+
+    if (lower == upper)
+        return values[lower];
+
+    double fraction =
+        index - lower;
+
+    return values[lower] * (1.0 - fraction)
+        + values[upper] * fraction;
+}
+
+std::vector<float> getMaskedValues(
+    const cv::Mat& values,
+    const cv::Mat& mask)
+{
+    std::vector<float> validValues;
+
+    for (int y = 0; y < values.rows; y++)
+    {
+        const float* valuePtr =
+            values.ptr<float>(y);
+
+        const uchar* maskPtr =
+            mask.ptr<uchar>(y);
+
+        for (int x = 0; x < values.cols; x++)
+        {
+            if (maskPtr[x])
+            {
+                float value = valuePtr[x];
+
+                if (std::isfinite(value))
+                    validValues.push_back(value);
+            }
+        }
+    }
+
+    return validValues;
+}
+
+
+RStats computeRStats(
+    const cv::Mat& rROI,
+    const cv::Mat& maskROI)
+{
+    RStats stats;
+
+    std::vector<float> values =
+        getMaskedValues(rROI, maskROI);
+
+    if (values.empty())
+    {
+        double nan =
+            std::numeric_limits<double>::quiet_NaN();
+
+        stats.mean = nan;
+        stats.median = nan;
+        stats.mad = nan;
+        stats.q1 = nan;
+        stats.q3 = nan;
+        stats.min = nan;
+        stats.max = nan;
+        stats.validPixels = 0;
+        stats.validPercentage = 0.0;
+
+        return stats;
+    }
+
+    cv::Scalar meanR =
+        cv::mean(rROI, maskROI);
+
+    stats.mean =
+        meanR[0];
+
+    stats.median =
+        vectorMedian(values);
+
+    stats.mad =
+        computeMAD(values);
+
+    stats.q1 =
+        percentile(values, 0.25);
+
+    stats.q3 =
+        percentile(values, 0.75);
+
+    auto minmax =
+        std::minmax_element(
+            values.begin(),
+            values.end()
+        );
+
+    stats.min = *minmax.first;
+    stats.max = *minmax.second;
+
+    stats.validPixels =
+        static_cast<int>(values.size());
+
+    stats.validPercentage =
+        100.0 *
+        stats.validPixels /
+        static_cast<double>(
+            rROI.total()
+            );
+
+    return stats;
+}

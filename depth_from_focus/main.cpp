@@ -18,265 +18,19 @@ namespace fs = std::filesystem;
 #include <iostream>
 
 #include "dfdd.h"
+#include "save_results_dfdd.h"
 
-
-std::string getImageStem(const std::string& path)
-{
-    return fs::path(path).stem().string();
-}
-
-cv::Mat createSignedHeatmap(
-    const cv::Mat& image,
-    float& minValue,
-    float& maxValue)
-{
-    CV_Assert(image.type() == CV_32F);
-
-    double minVal, maxVal;
-    cv::minMaxLoc(image, &minVal, &maxVal);
-
-    // Symmetric range around zero
-    double absMax = std::max(std::abs(minVal), std::abs(maxVal));
-
-    minValue = static_cast<float>(-absMax);
-    maxValue = static_cast<float>(absMax);
-
-    cv::Mat normalized;
-
-    // Map [-absMax, +absMax] -> [0,255]
-    image.convertTo(
-        normalized,
-        CV_8U,
-        255.0 / (2.0 * absMax),
-        127.5
-    );
-
-    cv::Mat heatmap;
-
-    cv::applyColorMap(
-        normalized,
-        heatmap,
-        cv::COLORMAP_TURBO
-    );
-
-    return heatmap;
-}
-
-cv::Mat addColorBar(
-    const cv::Mat& heatmap,
-    float minValue,
-    float maxValue)
-{
-    const int barWidth = 80;
-
-    cv::Mat gradient(
-        heatmap.rows,
-        1,
-        CV_8U
-    );
-
-    for (int y = 0; y < gradient.rows; y++)
-    {
-        gradient.at<uchar>(y, 0) =
-            static_cast<uchar>(
-                255.0 *
-                (gradient.rows - 1 - y) /
-                (gradient.rows - 1)
-                );
-    }
-
-    cv::Mat gradientWide;
-    cv::resize(
-        gradient,
-        gradientWide,
-        cv::Size(30, heatmap.rows)
-    );
-
-    cv::Mat colorBar;
-    cv::applyColorMap(
-        gradientWide,
-        colorBar,
-        cv::COLORMAP_TURBO
-    );
-
-    // Space for labels
-    cv::Mat labeledBar(
-        heatmap.rows,
-        barWidth,
-        CV_8UC3,
-        cv::Scalar(255, 255, 255)
-    );
-
-    colorBar.copyTo(
-        labeledBar(
-            cv::Rect(
-                0,
-                0,
-                colorBar.cols,
-                colorBar.rows
-            )
-        )
-    );
-
-    cv::putText(
-        labeledBar,
-        cv::format("%.3f", maxValue),
-        cv::Point(35, 25),
-        cv::FONT_HERSHEY_SIMPLEX,
-        0.5,
-        cv::Scalar(0, 0, 0),
-        1
-    );
-
-    cv::putText(
-        labeledBar,
-        "0",
-        cv::Point(35, heatmap.rows / 2),
-        cv::FONT_HERSHEY_SIMPLEX,
-        0.5,
-        cv::Scalar(0, 0, 0),
-        1
-    );
-
-    cv::putText(
-        labeledBar,
-        cv::format("%.3f", minValue),
-        cv::Point(35, heatmap.rows - 10),
-        cv::FONT_HERSHEY_SIMPLEX,
-        0.5,
-        cv::Scalar(0, 0, 0),
-        1
-    );
-
-    cv::Mat output;
-
-    cv::hconcat(
-        heatmap,
-        labeledBar,
-        output
-    );
-
-    return output;
-}
-
-void saveMetrics(
-    const std::string& outputPath,
-    const std::string& imagePlus,
-    const std::string& imageMinus,
-    double meanR,
-    double medianR,
-    double validPercentage,
-    int gaussianKernelSize,
-    float laplacianThreshold)
-{
-    std::ofstream file(
-        outputPath,
-        std::ios::app
-    );
-
-    if (!file.is_open())
-    {
-        std::cerr
-            << "Could not open metrics file.\n";
-        return;
-    }
-
-    file << "----------------------------------------\n";
-    file << "Image +: " << imagePlus << "\n";
-    file << "Image -: " << imageMinus << "\n";
-    file << "Gaussian kernel: "
-        << gaussianKernelSize << " x "
-        << gaussianKernelSize << "\n";
-
-    file << "Laplacian threshold: "
-        << laplacianThreshold << "\n";
-
-    file << std::setprecision(8);
-
-    file << "Mean r: "
-        << meanR << "\n";
-
-    file << "Median r: "
-        << medianR << "\n";
-
-    file << "Valid pixels: "
-        << validPercentage << " %\n";
-
-    file << "\n";
-}
-
-cv::Mat normalizeForDisplay(const cv::Mat& image)
-{
-    cv::Mat normalized;
-
-    cv::normalize(
-        image,
-        normalized,
-        0,
-        255,
-        cv::NORM_MINMAX
-    );
-
-    normalized.convertTo(
-        normalized,
-        CV_8U
-    );
-
-    return normalized;
-}
-
-double maskedMedian(
-    const cv::Mat& values,
-    const cv::Mat& mask)
-{
-    std::vector<float> validValues;
-
-    for (int y = 0; y < values.rows; y++)
-    {
-        const float* valuePtr =
-            values.ptr<float>(y);
-
-        const uchar* maskPtr =
-            mask.ptr<uchar>(y);
-
-        for (int x = 0; x < values.cols; x++)
-        {
-            if (maskPtr[x])
-            {
-                float value =
-                    valuePtr[x];
-
-                if (std::isfinite(value))
-                    validValues.push_back(value);
-            }
-        }
-    }
-
-    if (validValues.empty())
-        return std::numeric_limits<double>::quiet_NaN();
-
-    size_t middle =
-        validValues.size() / 2;
-
-    std::nth_element(
-        validValues.begin(),
-        validValues.begin() + middle,
-        validValues.end()
-    );
-
-    return validValues[middle];
-}
 
 int main()
 {
     std::string folderPath =
-        "C:/Users/elsam/Pictures/digiCamControl/1m_f55_smallrange";
+        "C:/Users/elsam/Pictures/digiCamControl/2m_f55_smallrange";
 
     std::string imagePlusName =
-        "DSC_0069.jpg";
+        "DSC_0116.jpg";
 
     std::string imageMinusName =
-        "DSC_0069.jpg";
+        "DSC_0118.jpg";
 
     std::string pathPlus =
         folderPath + "/" + imagePlusName;
@@ -311,12 +65,15 @@ int main()
         return -1;
     }
 
+   
+
     // -----------------------------------------
     // DfDD
     // -----------------------------------------
 
     const int gaussianKernelSize = 25;
     const float laplacianThreshold = 1e-4f;
+
 
     DfDDResult result =
         computeR(
@@ -325,6 +82,25 @@ int main()
             gaussianKernelSize,
             laplacianThreshold
         );
+
+
+    // -----------------------------------------
+    // Filtering and Masking
+    // -----------------------------------------
+    cv::Rect noiseROI(2800, 2000, 200, 200);  // inside a flat square
+
+    NoiseStats noiseStats =
+        computeNoiseStats(
+            result.filteredLaplacian,
+            noiseROI,
+            3.0
+        );
+
+    result.validMask =
+        cv::abs(result.filteredLaplacian)
+    > noiseStats.threshold;
+
+
 
     // -----------------------------------------
     // Create experiment identifier
@@ -338,6 +114,16 @@ int main()
 
     std::string pairName =
         plusStem + "_" + minusStem;
+
+
+
+    saveRMatrix(
+        (outputFolder /
+            (pairName + "_r.yml")).string(),
+
+        result.r,
+        result.validMask
+    );
 
     // -----------------------------------------
     // Save delta I
@@ -367,21 +153,26 @@ int main()
     // Save r with colour bar
     // -----------------------------------------
 
-    float rMin, rMax;
+ 
+
+    const float rLimit = 5.0f;  // temporary, decide later
 
     cv::Mat rHeatmap =
         createSignedHeatmap(
             result.r,
-            rMin,
-            rMax
+            rLimit
         );
-    rHeatmap.setTo(cv::Scalar(0, 0, 0), ~result.validMask);
+
+    rHeatmap.setTo(
+        cv::Scalar(0, 0, 0),
+        ~result.validMask
+    );
 
     cv::Mat rWithBar =
         addColorBar(
             rHeatmap,
-            rMin,
-            rMax
+            -rLimit,
+            rLimit
         );
 
     cv::imwrite(
@@ -409,47 +200,35 @@ int main()
     cv::Mat maskROI =
         result.validMask(roi);
 
-    // -----------------------------------------
-    // Statistics
-    // -----------------------------------------
-
-    cv::Scalar meanR =
-        cv::mean(
+    RStats rStats =
+        computeRStats(
             rROI,
             maskROI
         );
-
-    double medianR =
-        maskedMedian(
-            rROI,
-            maskROI
-        );
-
-    double validPercentage =
-        100.0 *
-        cv::countNonZero(maskROI) /
-        static_cast<double>(
-            maskROI.total()
-            );
-
-    std::cout
-        << "Pair: "
-        << pairName
-        << "\n";
-
-    std::cout
-        << "Mean r = "
-        << meanR[0]
-        << "\n";
 
     std::cout
         << "Median r = "
-        << medianR
+        << rStats.median
         << "\n";
 
     std::cout
-        << "Valid pixels = "
-        << validPercentage
+        << "MAD r = "
+        << rStats.mad
+        << "\n";
+
+    std::cout
+        << "Q1 r = "
+        << rStats.q1
+        << "\n";
+
+    std::cout
+        << "Q3 r = "
+        << rStats.q3
+        << "\n";
+
+    std::cout
+        << "Laplacian-supported pixels = "
+        << rStats.validPercentage
         << " %\n";
 
     // -----------------------------------------
@@ -459,18 +238,78 @@ int main()
     saveMetrics(
         (
             outputFolder /
-            (pairName + "metrics.txt")
+            (pairName + "_metrics.txt")
             ).string(),
 
         imagePlusName,
         imageMinusName,
 
-        meanR[0],
-        medianR,
-        validPercentage,
-
         gaussianKernelSize,
-        laplacianThreshold
+
+        noiseROI,
+        roi,
+
+        noiseStats,
+        rStats
+    );
+
+
+    cv::Mat roiPreview = imagePlus.clone();
+
+    // Main analysis ROI in green
+    cv::rectangle(
+        roiPreview,
+        roi,
+        cv::Scalar(0, 255, 0),
+        10
+    );
+
+    cv::putText(
+        roiPreview,
+        "Analysis ROI",
+        cv::Point(roi.x, roi.y - 20),
+        cv::FONT_HERSHEY_SIMPLEX,
+        1.5,
+        cv::Scalar(0, 255, 0),
+        3
+    );
+
+    // Noise ROI in red
+    cv::rectangle(
+        roiPreview,
+        noiseROI,
+        cv::Scalar(0, 0, 255),
+        10
+    );
+
+    cv::putText(
+        roiPreview,
+        "Noise ROI",
+        cv::Point(noiseROI.x, noiseROI.y - 20),
+        cv::FONT_HERSHEY_SIMPLEX,
+        1.5,
+        cv::Scalar(0, 0, 255),
+        3
+    );
+
+    // Save result
+    cv::imwrite(
+        (
+            outputFolder /
+            (pairName + "_ROIs.jpg")
+            ).string(),
+        roiPreview
+    );
+
+    cv::Mat validMaskDisplay;
+    result.validMask.convertTo(validMaskDisplay, CV_8U, 255);
+
+    cv::imwrite(
+        (
+            outputFolder /
+            (pairName + "_validMask.png")
+            ).string(),
+        validMaskDisplay
     );
 
     return 0;

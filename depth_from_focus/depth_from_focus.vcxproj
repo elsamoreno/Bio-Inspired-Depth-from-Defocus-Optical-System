@@ -152,6 +152,7 @@
     <ClCompile Include="focus_measures.cpp" />
     <ClCompile Include="plot_results.cpp" />
     <ClCompile Include="read_data.cpp" />
+    <ClCompile Include="save_results_dfdd.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="depth_map.h" />
@@ -160,6 +161,7 @@
     <ClInclude Include="focus_measures.h" />
     <ClInclude Include="plot_results.h" />
     <ClInclude Include="read_data.h" />
+    <ClInclude Include="save_results_dfdd.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

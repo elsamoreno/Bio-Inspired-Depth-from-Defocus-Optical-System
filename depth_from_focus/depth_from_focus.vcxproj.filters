@@ -36,6 +36,9 @@
     <ClCompile Include="dfdd.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="save_results_dfdd.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="focus_measures.h">
@@ -54,6 +57,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="dfdd.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="save_results_dfdd.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
