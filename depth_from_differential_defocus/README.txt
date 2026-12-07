@@ -1,1 +1,0 @@
-# Depth from Differential Defocus

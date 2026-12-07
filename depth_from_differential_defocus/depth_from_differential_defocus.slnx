@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="dfdd_benchmark/dfdd_benchmark.vcxproj" Id="feab7ce6-3306-43a1-9c93-7cbdd17e7cac" />
+  <Project Path="dfdd_calibration/dfdd_calibration.vcxproj" Id="c3915bff-bd3b-43ea-ad18-6a9181c49e9c" />
+  <Project Path="dfdd_test/dfdd_test.vcxproj" Id="a5f307b7-75d9-4b39-88ab-bf480cad3394" />
+</Solution>
