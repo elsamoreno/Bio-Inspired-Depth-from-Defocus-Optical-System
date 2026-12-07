@@ -1,4 +1,4 @@
-# Bio-Inspired Depth from Defocus Optical System
+# Bio-Inspired Passive Depth Estimation using Focus and  Differential Defocus
 
 ## Project Overview
 
