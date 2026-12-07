@@ -1,0 +1,2 @@
+Mode,Frames,InputMP,LoadMs,GrayMs,FocusMs,ArgmaxMs,FilterMs,RefineMs,SpatialMs,MetricMs,ROIMs,FitMs,OutputMs,AlgorithmMs,TotalMs,PeakWorkingSetMiB,MPperSecond
+calibration,52,1248,27346.1,3978.72,111192,30.4674,13.3557,0.4987,0,0,3.1128,0.0001,14.5488,115218,143279,115.762,10.8316

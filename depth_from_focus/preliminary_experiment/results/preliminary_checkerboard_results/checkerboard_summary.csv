@@ -1,0 +1,3 @@
+DistanceCm,MedianIndex,MADIndex,ValidBlocks,TotalBlocks,BoundaryBlocks,CoveragePercent
+100,16.4395,1.11668,1234,9086,32,13.5813
+200,22.6794,1.27366,1572,7314,369,21.493

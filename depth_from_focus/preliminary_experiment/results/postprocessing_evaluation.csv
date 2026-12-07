@@ -1,0 +1,7 @@
+Stage,Object,DominantIndex,CoveragePercent,ConsistencyPercent,ValidBlocks,TotalBlocks
+Before,Tape,9,32.5175,74.1935,93,286
+Before,Bottle,11,36.7599,95.302,447,1216
+Before,Mouse,14,50,66.25,80,160
+After,Tape,9,31.4685,74.4444,90,286
+After,Bottle,11,35.3618,97.2093,430,1216
+After,Mouse,14,47.5,69.7368,76,160

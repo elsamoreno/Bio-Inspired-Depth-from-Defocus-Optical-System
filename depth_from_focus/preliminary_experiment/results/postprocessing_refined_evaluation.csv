@@ -1,0 +1,7 @@
+Stage,Object,MedianIndex,CoveragePercent,ConsistencyWithin1OfMedianPercent,StdDevIndex,ValidBlocks,TotalBlocks
+Before,Tape,8.50233,32.5175,63.4409,1.71483,93,286
+Before,Bottle,10.7462,36.7599,94.1834,1.51513,447,1216
+Before,Mouse,13.5925,50,57.5,3.97428,80,160
+After,Tape,8.50233,31.1189,64.0449,1.70707,89,286
+After,Bottle,10.7509,35.1974,97.1963,0.918575,428,1216
+After,Mouse,13.5836,46.875,61.3333,3.9224,75,160

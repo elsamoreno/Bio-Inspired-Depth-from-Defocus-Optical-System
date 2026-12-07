@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="depth_from_focus.vcxproj" Id="2d8f2745-19ed-43c4-b71e-6650464116fe" />
+</Solution>

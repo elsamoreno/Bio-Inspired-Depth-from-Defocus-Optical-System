@@ -1,0 +1,10 @@
+Mode,Frames,InputMP,LoadMs,GrayMs,FocusMs,ArgmaxMs,FilterMs,RefineMs,SpatialMs,MetricMs,ROIMs,FitMs,OutputMs,AlgorithmMs,TotalMs,PeakWorkingSetMiB,MPperSecond
+internal_bs50,26,624,11533.1,1043.96,38567.8,9.1469,3.1335,0.105,0.3725,0.0946,0.307,0,1389.64,39624.9,52859.9,173.258,15.7477
+Mode,Frames,InputMP,LoadMs,GrayMs,FocusMs,ArgmaxMs,FilterMs,RefineMs,SpatialMs,MetricMs,ROIMs,FitMs,OutputMs,AlgorithmMs,TotalMs,PeakWorkingSetMiB,MPperSecond
+internal_bs50,26,624,7943.92,970.831,24046.9,8.7655,3.0232,0.098,0.3756,0.0932,0.2829,0,888.381,25030.4,34111.2,168.953,24.9297
+Mode,Frames,InputMP,LoadMs,GrayMs,FocusMs,ArgmaxMs,FilterMs,RefineMs,SpatialMs,MetricMs,ROIMs,FitMs,OutputMs,AlgorithmMs,TotalMs,PeakWorkingSetMiB,MPperSecond
+internal_bs50,26,624,9970.93,1032.01,34294.1,9.0071,3.1243,0.0965,0.3924,0.1006,0.2975,0,946.762,35339.2,46539.6,172.008,17.6575
+Mode,Frames,InputMP,LoadMs,GrayMs,FocusMs,ArgmaxMs,FilterMs,RefineMs,SpatialMs,MetricMs,ROIMs,FitMs,OutputMs,AlgorithmMs,TotalMs,PeakWorkingSetMiB,MPperSecond
+external_bs50,26,624,10449.4,1628.17,35254,9.5789,3.3681,0.1027,0.41,0.1068,0.151,0,950.963,36895.8,48584.6,169.094,16.9125
+Mode,Frames,InputMP,LoadMs,GrayMs,FocusMs,ArgmaxMs,FilterMs,RefineMs,SpatialMs,MetricMs,ROIMs,FitMs,OutputMs,AlgorithmMs,TotalMs,PeakWorkingSetMiB,MPperSecond
+both_bs50,26,624,8647.52,1373.05,25821.4,9.5268,3.2661,0.1031,0.3997,0.2213,0.4864,0,2019.9,27208.5,38147.6,169.242,22.934

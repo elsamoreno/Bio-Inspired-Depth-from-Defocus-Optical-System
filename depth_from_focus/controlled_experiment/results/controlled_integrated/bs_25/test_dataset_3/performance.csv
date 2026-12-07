@@ -1,0 +1,2 @@
+Run,Warmup,Frames,InputMP,LoadMs,FocusMs,PeakSelectionAndRefinementMs,AlgorithmMs,StackTotalMs,ProcessLifetimePeakMiB,MPperSecond
+1,0,62,1488,16832.8095,185818.7215999999,89.5467,185908.2682999999,202964.7567,68.16015625,8.003947396243918

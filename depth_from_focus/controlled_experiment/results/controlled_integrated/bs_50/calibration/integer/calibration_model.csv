@@ -1,0 +1,2 @@
+Model,a,b,BlockSize,TextureThreshold,ConfidenceThreshold
+inverse_distance_linear,0.05644822328236566,-0.001023110516548731,50,750,0.15

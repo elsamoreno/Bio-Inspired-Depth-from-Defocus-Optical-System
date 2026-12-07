@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Calibration.vcxproj" Id="57491501-a6cf-49a7-8f08-ff8a87c4d78c" />
+</Solution>

@@ -1,0 +1,14 @@
+Charts: thin Hershey Simplex font; error axis -9 to +9 cm.
+Input CSV: "C:\\Users\\isabe\\Documents\\DTU\\Image Analysis with Microcomputer\\results\\controlled_integrated\\bs_50\\refined\\scene_blocks.csv"
+Reference photo: "C:\\Users\\isabe\\Documents\\DTU\\Image Analysis with Microcomputer\\Pictures\\4-items\\focus_045.jpg"
+Block grid: 120 x 80
+ROI inclusion: block CENTER inside normalized rectangle
+Valid block: Valid==1 AND InCalibrationRange==1 AND finite positive DistanceCm
+Distance estimate: median of valid block distances
+SD: sample standard deviation (n-1); MAD: median absolute deviation (unscaled)
+Signed error: estimated - actual
+ROIs are fixed and manually defined for evaluation; measured distances are from camera sensor.
+Left bottle ROI: 0.0685484,0.133065,0.211694,0.715726
+Calculator ROI: 0.571909,0.318548,0.745296,0.730847
+Right bottle ROI: 0.861559,0.22379,0.974462,0.670363
+Card deck ROI: 0.333333,0.450605,0.483199,0.584677

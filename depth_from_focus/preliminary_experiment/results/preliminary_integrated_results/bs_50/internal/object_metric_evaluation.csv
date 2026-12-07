@@ -1,0 +1,4 @@
+Object,ReferenceCm,MedianCm,SignedErrorCm,AbsoluteErrorCm,MADCm,ValidBlocks,TotalBlocks,CoveragePercent
+Tape,120,122.564,2.56413,2.56413,1.72725,31,286,10.8392
+Bottle,135,133.047,-1.95259,1.95259,1.45007,418,1216,34.375
+Mouse,150,146.875,-3.12488,3.12488,1.2344,40,160,25

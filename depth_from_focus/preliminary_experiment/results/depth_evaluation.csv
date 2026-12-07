@@ -1,0 +1,13 @@
+Method,Object,DominantIndex,CoveragePercent,ConsistencyPercent,MeanConfidence,ValidBlocks,TotalBlocks
+laplacian,Tape,9,27.972,66.25,0.666772,80,286
+laplacian,Bottle,11,30.5099,96.7655,0.573812,371,1216
+laplacian,Mouse,14,31.25,60,0.560675,50,160
+tenengrad,Tape,9,32.5175,74.1935,0.68804,93,286
+tenengrad,Bottle,11,36.7599,95.302,0.598136,447,1216
+tenengrad,Mouse,14,50,66.25,0.566929,80,160
+modified_laplacian,Tape,9,32.5175,70.9677,0.344255,93,286
+modified_laplacian,Bottle,11,37.0888,89.5787,0.311211,451,1216
+modified_laplacian,Mouse,14,35,50,0.258364,56,160
+wavelet,Tape,9,33.2168,71.5789,0.324445,95,286
+wavelet,Bottle,11,37.7467,88.0174,0.311854,459,1216
+wavelet,Mouse,14,37.5,48.3333,0.280942,60,160

@@ -1,0 +1,15 @@
+Charts: thin Hershey Simplex font; adaptive symmetric error axis.
+Test dataset: 3
+Input CSV: "C:\\Users\\isabe\\Documents\\DTU\\Image Analysis with Microcomputer\\Controlled_experiment\\results\\controlled_integrated\\bs_25\\test_dataset_3\\refined\\scene_blocks.csv"
+Reference photo: "C:\\Users\\isabe\\Documents\\DTU\\Image Analysis with Microcomputer\\Controlled_experiment\\datasets\\test_dataset_3\\focus_045.jpg"
+Block grid: 240 x 160
+ROI inclusion: block CENTER inside normalized rectangle
+Valid block: Valid==1 AND InCalibrationRange==1 AND finite positive DistanceCm
+Distance estimate: median of valid block distances
+SD: sample standard deviation (n-1); MAD: median absolute deviation (unscaled)
+Signed error: estimated - actual
+ROIs are fixed and manually defined for evaluation; measured distances are from camera sensor.
+Spray 1 ROI: 0.77957,0.191532,0.927419,0.927419
+Blue pen ROI: 0.557796,0.292339,0.588038,0.877016
+Spray 2 ROI: 0.262097,0.3125,0.376344,0.846774
+Green pen ROI: 0.15457,0.367944,0.181452,0.816532
