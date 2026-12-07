@@ -1,0 +1,19 @@
+# Captured images
+*.jpg
+*.jpeg
+*.png
+*.JPG
+*.JPEG
+*.PNG
+*.CR2
+*.CR3
+
+# Image directories
+data/**/images/
+data/**/aiming/
+
+# Compiled files
+build/
+
+# Archives
+*.zip
