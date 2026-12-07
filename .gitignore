@@ -426,3 +426,24 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+
+# ==================================================
+# Bio-Inspired Depth Estimation - DfF
+# ==================================================
+
+# Additional build directories
+x64/
+x86/
+*.exe
+
+# Preliminary Experiment - generated files
+/depth_from_focus/preliminary_experiment/depth_from_focus/
+
+# Controlled Experiment - generated files
+/depth_from_focus/controlled_experiment/Calibration/
+/depth_from_focus/controlled_experiment/Controll.57491501/
+
+# Experimental datasets (stored externally)
+/depth_from_focus/**/datasets/*
+!/depth_from_focus/**/datasets/README.md
